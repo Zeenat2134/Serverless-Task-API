@@ -1,0 +1,40 @@
+service: serverless-task-api
+
+provider:
+  name: aws
+  runtime: nodejs20.x
+  region: us-east-1
+  stage: ${opt:stage, 'dev'}
+  # Environment variables accessible inside your Lambda functions
+  environment:
+    MONGODB_URI: ${env:MONGODB_URI}
+    
+  # Strict IAM Least-Privilege Permissions
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - logs:CreateLogGroup
+            - logs:CreateLogStream
+            - logs:PutLogEvents
+          # Restrict logging to this specific API's CloudWatch group
+          Resource:
+            - !Sub "arn:aws:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/${self:service}-${self:provider.stage}-*:*"
+
+functions:
+  createTask:
+    handler: handler.createTask
+    description: Creates a new task in MongoDB
+    events:
+      - httpApi:
+          path: /tasks
+          method: post
+
+  getTasks:
+    handler: handler.getTasks
+    description: Retrieves all tasks from MongoDB
+    events:
+      - httpApi:
+          path: /tasks
+          method: get
