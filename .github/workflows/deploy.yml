@@ -23,7 +23,7 @@ jobs:
         run: npm ci
 
       - name: Install Serverless CLI
-        run: npm install -g serverless
+        run: npm install -g serverless@3
 
       - name: Deploy via Serverless Framework
         run: serverless deploy --stage prod
@@ -32,4 +32,3 @@ jobs:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           MONGODB_URI: ${{ secrets.MONGODB_URI }}
-          
